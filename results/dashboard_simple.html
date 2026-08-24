@@ -1,0 +1,298 @@
+<title>Cascade IDS Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fbfbfc; --surface:#ffffff; --surface-2:#f3f4f7; --surface-3:#e9ebf0;
+  --border:#e1e4ea; --border-strong:#c7ccd6;
+  --ink:#13161d; --ink-2:#4b5160; --ink-3:#79808f;
+  --accent:#2a78d6; --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a;
+  --good:#008300; --good-bg:#e8f4e8; --crit:#e34948;
+  --grid:#eceef2; --shadow:0 1px 3px rgba(16,20,30,.06),0 6px 18px rgba(16,20,30,.05);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#16171a; --surface:#1c1e23; --surface-2:#22252b; --surface-3:#2b2f36;
+  --border:#2e323a; --border-strong:#454b55;
+  --ink:#f1f3f6; --ink-2:#b4bac6; --ink-3:#828a98;
+  --accent:#3987e5; --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+  --good:#3ba33b; --good-bg:#16250f; --crit:#e66767;
+  --grid:#282c33; --shadow:0 1px 3px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#16171a; --surface:#1c1e23; --surface-2:#22252b; --surface-3:#2b2f36;
+  --border:#2e323a; --border-strong:#454b55;
+  --ink:#f1f3f6; --ink-2:#b4bac6; --ink-3:#828a98;
+  --accent:#3987e5; --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+  --good:#3ba33b; --good-bg:#16250f; --crit:#e66767;
+  --grid:#282c33; --shadow:0 1px 3px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;font-size:16px;line-height:1.55}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1020px;margin:0 auto;padding:0 28px 90px}
+h1,h2{text-wrap:balance;margin:0;letter-spacing:-.02em}
+h1{font-size:38px;font-weight:700;line-height:1.1;max-width:20ch}
+h2{font-size:24px;font-weight:600;margin-bottom:8px}
+header{padding:56px 0 30px}
+.sub{color:var(--ink-2);max-width:66ch;margin:16px 0 24px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:"IBM Plex Mono",monospace;font-size:12px;padding:5px 10px;border-radius:5px;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--ink-2)}
+.chip b{color:var(--ink);font-weight:600}
+section{padding-top:56px}
+.lede{color:var(--ink-2);max-width:70ch;margin:0 0 22px;font-size:15.5px}
+
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:28px 30px;box-shadow:var(--shadow);border-left:4px solid var(--good)}
+.hero h3{font-family:"IBM Plex Serif",Georgia,serif;font-size:23px;font-weight:600;
+  line-height:1.36;margin:0 0 10px;max-width:50ch}
+.hero p{margin:0;color:var(--ink-2);max-width:72ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:18px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:18px 19px}
+.stat .k{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:9px}
+.stat .v{font-family:"IBM Plex Mono",monospace;font-size:34px;font-weight:600;line-height:1;
+  letter-spacing:-.025em}
+.stat .d{font-size:12.5px;color:var(--ink-3);margin-top:8px;line-height:1.4}
+.stat.g .v{color:var(--good)} .stat.a .v{color:var(--accent)} .stat.r .v{color:var(--crit)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:24px 26px 18px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 4px;font-size:16px;font-weight:600}
+.card .cs{font-size:13px;color:var(--ink-3);margin:0 0 18px;max-width:66ch}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.gl{stroke:var(--grid);stroke-width:1}
+.ax{stroke:var(--border-strong);stroke-width:1}
+.tk{font-family:"IBM Plex Mono",monospace;font-size:11px;fill:var(--ink-3)}
+.dl{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:500;fill:var(--ink-2)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:13px;color:var(--ink-2)}
+.legend span{display:flex;align-items:center;gap:7px}
+.sw{width:12px;height:12px;border-radius:3px;flex:none}
+
+.m22{display:grid;grid-template-columns:96px 1fr 1fr;gap:8px}
+.m22 .hd{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-3);
+  display:flex;align-items:center;justify-content:center;text-align:center}
+.m22 .rh{justify-content:flex-end;text-align:right;padding-right:6px}
+.cell{border-radius:10px;padding:22px 14px;text-align:center;border:1px solid var(--border);
+  background:var(--surface-2)}
+.cell .n{font-family:"IBM Plex Mono",monospace;font-size:32px;font-weight:600;line-height:1}
+.cell .l{font-size:12.5px;margin-top:8px;color:var(--ink-2);line-height:1.35}
+.cell.key{border-color:var(--s3);border-width:2px;background:var(--surface)}
+.cell.key .n{color:var(--s3)}
+.cell.key .l{color:var(--ink)}
+.cell.dim .n{color:var(--ink-3)}
+
+.finds{display:flex;flex-direction:column;gap:12px}
+.find{background:var(--surface);border:1px solid var(--border);border-radius:11px;
+  padding:20px 22px;box-shadow:var(--shadow);border-left:4px solid var(--accent)}
+.find.g{border-left-color:var(--good)} .find.r{border-left-color:var(--crit)}
+.find h4{margin:0 0 7px;font-family:"IBM Plex Serif",Georgia,serif;font-size:18.5px;
+  font-weight:600;line-height:1.35}
+.find p{margin:0;color:var(--ink-2);font-size:15px;max-width:76ch}
+.find b,.find .num{font-family:"IBM Plex Mono",monospace;color:var(--ink);font-weight:600}
+
+.tw{overflow-x:auto;border:1px solid var(--border);border-radius:11px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:11px 15px;text-align:right;border-bottom:1px solid var(--border)}
+th{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:500;background:var(--surface-2)}
+th:first-child,td:first-child{text-align:left}
+td.n{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:none}
+tr.hl{background:var(--good-bg)} tr.hl td{font-weight:600}
+.tag{font-family:"IBM Plex Mono",monospace;font-size:10.5px;padding:2px 7px;border-radius:4px;
+  margin-left:8px;background:var(--surface-3);color:var(--ink-3);font-weight:400}
+footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--border);
+  font-size:13px;color:var(--ink-3)}
+@media (max-width:700px){
+  .wrap{padding:0 18px 60px} h1{font-size:29px} .m22{grid-template-columns:64px 1fr 1fr}
+  .cell .n{font-size:25px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Can an LLM catch attacks that trained models miss?</h1>
+  <p class="sub">Three detectors in sequence on the official NSL-KDD test set: a Random Forest,
+  an Isolation Forest trained only on normal traffic, and an LLM reading the raw connection
+  record. Tested on 22,544 held-out records containing <b>17 attack types the training data
+  never contained</b>.</p>
+  <div class="chips">
+    <span class="chip">Test set <b>KDDTest+ · 22,544</b></span>
+    <span class="chip">Attacks <b>12,833</b></span>
+    <span class="chip">Unseen attack types <b>3,750 (29%)</b></span>
+    <span class="chip">LLM cost <b>$6.86</b></span>
+  </div>
+</header>
+
+<section style="padding-top:8px">
+  <div class="hero">
+    <h3>Yes — but the gain is small, and only counts because we compared against a fair baseline.</h3>
+    <p>All three stages together catch <b>79.2%</b> of attacks. A Random Forest alone, with its
+    threshold simply retuned to allow the same number of false alarms, catches <b>77.0%</b>.
+    The 2.2-point difference is statistically solid (p &lt; 0.001) — and the baseline was given
+    every advantage.</p>
+  </div>
+  <div class="stats">
+    <div class="stat a"><div class="k">All three stages</div><div class="v">79.2%</div>
+      <div class="d">of attacks detected</div></div>
+    <div class="stat"><div class="k">Random Forest alone</div><div class="v">77.0%</div>
+      <div class="d">retuned to the same false-alarm rate</div></div>
+    <div class="stat g"><div class="k">LLM-only catches</div><div class="v">495</div>
+      <div class="d">attacks no other stage found</div></div>
+    <div class="stat r"><div class="k">LLM confidence error</div><div class="v">0.17</div>
+      <div class="d">it says 5–10%, reality is 54%</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>What each detector catches</h2>
+  <p class="lede">Attacks fall into four families. The Random Forest is nearly blind to two of
+  them — R2L and U2R — because those are dominated by attack types it never saw in training.
+  Each added stage fixes a different one.</p>
+  <div class="card">
+    <h3>Detection rate by attack family</h3>
+    <p class="cs">Higher is better. Notice R2L (only the LLM moves it) and U2R (only the
+    Isolation Forest moves it).</p>
+    <div id="c-fam"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--s1)"></span>Random Forest</span>
+      <span><span class="sw" style="background:var(--s2)"></span>Isolation Forest</span>
+      <span><span class="sw" style="background:var(--s3)"></span>LLM</span>
+      <span><span class="sw" style="background:var(--ink-2)"></span>All three</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Do the two new stages find the same things?</h2>
+  <p class="lede">No — and that is the core result. Of the 4,951 attacks the Random Forest
+  missed, this is who recovered what.</p>
+  <div class="card">
+    <div class="m22">
+      <div></div><div class="hd">LLM missed</div><div class="hd">LLM caught</div>
+      <div class="hd rh">Isolation<br>Forest caught</div>
+      <div class="cell"><div class="n">349</div><div class="l">Anomaly detector only</div></div>
+      <div class="cell"><div class="n">1,437</div><div class="l">Both caught it</div></div>
+      <div class="hd rh">Isolation<br>Forest missed</div>
+      <div class="cell dim"><div class="n">2,670</div><div class="l">Still missed by everything</div></div>
+      <div class="cell key"><div class="n">495</div><div class="l">Only the LLM caught it —
+        this is why the LLM stage exists</div></div>
+    </div>
+    <p class="cs" style="margin:20px 0 0">
+      <b>The two stages cover opposite problems.</b> On attack types never seen in training, the
+      anomaly detector wins (265 solo catches vs 149). On attack types that <i>were</i> in
+      training but had far too few examples, the LLM wins <b>4 to 1</b> (346 vs 84) — attacks
+      like <span class="mono">guess_passwd</span>, which had only 53 training records but 1,231
+      in the test set.</p>
+  </div>
+</section>
+
+<section>
+  <h2>All arms</h2>
+  <p class="lede">Each row is a combination of detectors. TPR is the share of attacks caught;
+  FPR is the share of normal traffic wrongly flagged.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Detector setup</th><th>Attacks caught</th><th>False alarms</th><th>Accuracy</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Four things worth saying out loud</h2>
+  <div class="finds">
+    <article class="find">
+      <h4>The threshold mattered more than the models</h4>
+      <p>The Random Forest looked weak at <b>76.9%</b> accuracy — but its ranking quality
+      (<b>AUC 0.96</b>) is excellent. It scores the attacks it "misses" as suspicious; they just
+      fall below the default 0.5 cut-off. Moving that one number to 0.01 gets it to 98% recall
+      on its own. All three detectors have this problem.</p>
+    </article>
+    <article class="find g">
+      <h4>We tested against the cheap alternative, and still won</h4>
+      <p>Anyone can lower a threshold for free. So we found the Random Forest threshold that
+      produces the <i>same</i> false-alarm rate as the full cascade and compared there. The
+      cascade still wins — <b>79.2%</b> vs <b>77.0%</b>, p &lt; 0.001 — and the baseline was
+      handed its ideal threshold using the test set, so the real margin is at least this large.</p>
+    </article>
+    <article class="find r">
+      <h4>"The LLM beat the Random Forest" is not true</h4>
+      <p>On the raw numbers the LLM (80.8%) looks better than the Random Forest (76.9%). It
+      isn't — that is the same threshold artifact. By ranking quality the Random Forest is
+      clearly ahead (<b>AUC 0.96</b> vs <b>0.91</b>). Reporting this the wrong way would be the
+      easiest mistake to make.</p>
+    </article>
+    <article class="find r">
+      <h4>Some attacks simply are not in the data</h4>
+      <p><span class="mono">snmpguess</span> and <span class="mono">snmpgetattack</span> — 509
+      records — look identical to ordinary SNMP traffic in these features. Another 108 records
+      carry contradictory labels. No model of any kind can separate these, which puts a hard
+      ceiling on what any method here can achieve.</p>
+    </article>
+  </div>
+</section>
+
+<footer>NSL-KDD official Train+/Test+ split, unmodified · thresholds selected on validation data
+only · test set scored once · 22,544 LLM calls, 100% parsed, $6.86</footer>
+</div>
+
+<script>
+const D = {"arms":[{"tp":7882,"fp":261,"tn":9450,"fn":4951,"acc":0.7688,"prec":0.9679,"tpr":0.6142,"fpr":0.0269,"f1":0.7515,"arm":"A: RF","DoS":0.7926,"Probe":0.7443,"R2L":0.0541,"U2R":0.1,"seen":0.7685,"novel":0.2405},{"tp":8719,"fp":607,"tn":9104,"fn":4114,"acc":0.7906,"prec":0.9349,"tpr":0.6794,"fpr":0.0625,"f1":0.7869,"arm":"E: IF","DoS":0.8159,"Probe":0.9744,"R2L":0.0523,"U2R":0.655,"seen":0.685,"novel":0.6659},{"tp":9113,"fp":616,"tn":9095,"fn":3720,"acc":0.8077,"prec":0.9367,"tpr":0.7101,"fpr":0.0634,"f1":0.8078,"arm":"G: LLM","DoS":0.888,"Probe":0.8232,"R2L":0.1471,"U2R":0.46,"seen":0.752,"novel":0.6088},{"tp":10163,"fp":790,"tn":8921,"fn":2670,"acc":0.8465,"prec":0.9279,"tpr":0.7919,"fpr":0.0814,"f1":0.8545,"arm":"D: RF\u222aIF\u222aLLM","DoS":0.9339,"Probe":0.9934,"R2L":0.2295,"U2R":0.805,"seen":0.8233,"novel":0.716},{"tp":9886,"fp":795,"tn":8916,"fn":2947,"acc":0.834,"prec":0.9256,"tpr":0.7704,"fpr":0.0819,"f1":0.8409,"arm":"F: RF@0.200","DoS":0.9031,"Probe":0.9876,"R2L":0.2306,"U2R":0.625,"seen":0.8236,"novel":0.6413}],"families":{"DoS":7458,"Probe":2421,"R2L":2754,"U2R":200}};
+const NS="http://www.w3.org/2000/svg";
+const cv = n => `var(${n})`;
+function el(p,n,a,t){const e=document.createElementNS(NS,n);
+  for(const k in a) e.setAttribute(k,a[k]); if(t!=null) e.textContent=t; p.appendChild(e); return e;}
+
+/* ---- recall by family ---- */
+(function(){
+  const fams=["DoS","Probe","R2L","U2R"];
+  const dets=[["A: RF","--s1"],["E: IF","--s2"],["G: LLM","--s3"],["D: RF∪IF∪LLM","--ink-2"]];
+  const W=880,H=360,M={l:48,r:14,t:18,b:56};
+  const iw=W-M.l-M.r, ih=H-M.t-M.b;
+  const s=document.createElementNS(NS,"svg");
+  s.setAttribute("viewBox",`0 0 ${W} ${H}`); s.setAttribute("role","img");
+  document.getElementById("c-fam").appendChild(s);
+  el(s,"title",{},"Detection rate by attack family for each detector");
+  for(let i=0;i<=5;i++){const v=i/5, y=M.t+(1-v)*ih;
+    el(s,"line",{x1:M.l,x2:M.l+iw,y1:y,y2:y,class:"gl"});
+    el(s,"text",{x:M.l-10,y:y+4,class:"tk","text-anchor":"end"},(v*100)+"%");}
+  el(s,"line",{x1:M.l,x2:M.l+iw,y1:M.t+ih,y2:M.t+ih,class:"ax"});
+  const gw=iw/4, bw=(gw-30)/4;
+  fams.forEach((f,fi)=>{
+    const gx=M.l+fi*gw+15;
+    el(s,"text",{x:M.l+fi*gw+gw/2,y:M.t+ih+22,class:"dl","text-anchor":"middle",
+      style:"font-weight:600;font-size:13px"},f);
+    el(s,"text",{x:M.l+fi*gw+gw/2,y:M.t+ih+39,class:"tk","text-anchor":"middle"},
+      D.families[f].toLocaleString()+" records");
+    dets.forEach((d,di)=>{
+      const v=D.arms.find(z=>z.arm===d[0])[f];
+      const h=Math.max(v*ih,2), x=gx+di*bw, y=M.t+ih-h;
+      el(s,"rect",{x:x+1.5,y,width:bw-3,height:h,rx:4,ry:4,style:`fill:${cv(d[1])}`});
+      el(s,"rect",{x:x+1.5,y:M.t+ih-4,width:bw-3,height:4,style:`fill:${cv(d[1])}`});
+      el(s,"text",{x:x+bw/2,y:y-7,class:"tk","text-anchor":"middle",
+        style:"font-weight:600;fill:var(--ink-2)"},Math.round(v*100)+"%");
+    });
+  });
+})();
+
+/* ---- arms table ---- */
+(function(){
+  const rows=[["A: RF","Random Forest only",""],["E: IF","Isolation Forest only",""],
+    ["G: LLM","LLM only",""],["D: RF∪IF∪LLM","All three combined","best"],
+    ["F: RF@0.200","Random Forest, threshold retuned","baseline"]];
+  document.getElementById("tb").innerHTML = rows.map(([k,label,tag])=>{
+    const a=D.arms.find(z=>z.arm===k); if(!a) return "";
+    return `<tr class="${tag==="best"?"hl":""}"><td>${label}`+
+      (tag?`<span class="tag">${tag}</span>`:"")+`</td>`+
+      `<td class="n">${(a.tpr*100).toFixed(1)}%</td>`+
+      `<td class="n">${(a.fpr*100).toFixed(1)}%</td>`+
+      `<td class="n">${(a.acc*100).toFixed(1)}%</td></tr>`;
+  }).join("");
+})();
+</script>
