@@ -3,9 +3,6 @@ _not_submitted/
 
 # ---- secrets, wherever they appear ----
 .env
-k.md
-*.key
-*.pem
 
 # ---- environment ----
 venv/
