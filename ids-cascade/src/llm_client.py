@@ -22,8 +22,23 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT / "results" / "cache"
 
 load_dotenv(ROOT / ".env")
-_KEY = os.environ.get("OPENROUTER_API_KEY", "")
-assert _KEY and "REPLACE_ME" not in _KEY, "OPENROUTER_API_KEY missing from .env"
+
+
+def _api_key() -> str:
+    """Resolved at call time, not import time.
+
+    Every response of the reported run is committed to results/cache/, so the pipeline
+    replays from cache with no network and no credentials. Asserting the key on import
+    would make llm_run.py unusable for anyone reproducing the results without an account.
+    """
+    key = os.environ.get("OPENROUTER_API_KEY", "")
+    if not key or "REPLACE_ME" in key:
+        raise RuntimeError(
+            "OPENROUTER_API_KEY is not set - needed only for records missing from the cache. "
+            "Put it in .env as OPENROUTER_API_KEY=sk-or-v1-... "
+            "(a full replay of the reported run needs no key at all)."
+        )
+    return key
 
 _lock = threading.Lock()
 
@@ -63,7 +78,7 @@ def _post(payload, timeout=180):
         ENDPOINT,
         data=json.dumps(payload).encode(),
         headers={
-            "Authorization": f"Bearer {_KEY}",
+            "Authorization": f"Bearer {_api_key()}",
             "Content-Type": "application/json",
             "HTTP-Referer": "https://localhost/nsl-kdd-cascade",
             "X-Title": "NSL-KDD cascade",
